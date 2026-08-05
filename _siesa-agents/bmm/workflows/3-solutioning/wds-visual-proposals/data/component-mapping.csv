@@ -1,0 +1,47 @@
+ui_need,siesa_uikit_component,level,notes
+Botón de acción / CTA,Button,atom,"variantes Default/Outline/Plain, soporta icono"
+Grupo de botones tipo toggle,ButtonGroup,atom,selección estilo radio
+Contenedor de contenido,Card,atom,"subcomponentes Header/Title/Content/Footer"
+Etiqueta / estado / categoría,Badge,atom,variantes de color
+Diálogo modal / confirmación,Alert Dialog,atom,alertas y diálogos del sistema
+Imagen de perfil de usuario,Avatar,atom,
+Casilla de verificación,Checkbox,atom,
+Selección única en grupo,Radio,atom,"RadioGroup, RadioGroupItem"
+Interruptor on/off,Switch,atom,
+Campo de texto,Input,atom,
+Campo numérico,InputNumber,atom,
+Área de texto multilínea,Textarea,atom,
+Selector desplegable,Select,atom,navegación por teclado
+Menú de opciones,Dropdown,atom,"items, headings, dividers"
+Navegación por pestañas,Tabs,atom,soporta icono/badge
+Tabla de datos,Table,atom,"ordenamiento, variantes visuales"
+Separador de contenido,Divider,atom,
+Paginación,Pagination,atom,
+Selección jerárquica con checkboxes,Tree,atom,cascada
+Mensaje informativo / banner,Info,atom,
+Notificación temporal,Toast,atom,sistema de notificaciones
+Contador de alertas,Notification,atom,badge con contador
+Navegación lateral,NavigationRail,navigation,"con NavigationRailGroup/Item/Panel"
+Navegación inferior móvil,NavigationBar,navigation,3-5 destinos
+Carga de archivos,FileUploader,file,"drag-and-drop, progreso, validación"
+Galería de archivos,FileUploaderGallery,file,
+Búsqueda de entidad relacionada,LookupField,form,relación entre entidades
+Lista clave-valor,DescriptionList,form,
+Guardar/restaurar filtros,FormCacheSelector,form,
+Gestión CRUD de entidad,MasterCrud,enterprise,"listados+formularios+acciones; modos Modal/Sidebar/Page; consultar skill MasterCrud"
+Contenedor de formulario CRUD,MasterPatternView,enterprise,
+Gestión documental,MasterDocument,enterprise,"InstallmentsPanel, WithholdingsPanel, etc."
+Auditoría (historial + detalle),AuditHistoryPanel,audit,"timeline + diff campo a campo"
+Pantalla de login,LoginView,view,vista completa de inicio de sesión
+Pantalla de registro,SignUpView,view,con aceptación de términos
+Recuperar contraseña,RecoverPasswordView,view,
+Layout comercial (rail + navbar),LayoutBase,view,
+Contenedor principal con toolbar,LayoutContent,view,
+Vista de lista genérica,ListView,view,
+Tablero / dashboard,Dashboard,view,
+Selección de productos POS,ProductsView,view,categorías/grid/carrito
+Gestión de mesas POS,TableLayoutView,view,
+Gestión de contactos,ContactManager,view,CRUD completo de contactos
+Chat de soporte,ChatWidget,view,flotante
+Edición de parámetros del sistema,ParameterEditor,config,Server-Driven UI
+Administración de entidades dinámicas,Dynamic Entities/Admin,dynamic,no-code
