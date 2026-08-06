@@ -294,3 +294,77 @@ Phases 2 (Growth) and 3 (Vision) are defined in *Product Scope* (Growth Features
 ### Maintainability
 - NFR16: Accounting rules are centralized in a single backend domain layer (single source of truth); they are not duplicated across consumers or re-implemented in the UI.
 - NFR17: The model reserves extensibility hooks (plan identity, richer override surface, denormalized tree, alternate plans) without implementing them in the PoC.
+
+## Features
+
+This section decomposes the product into shardable features. Each feature is a self-contained slice of the Chart-of-Accounts master, defined here at master level (scope, objective, and traceability to the Functional and Non-Functional Requirements). Deeper implementation detail is developed per feature after sharding into `prd/f{N}-*.md`. Every feature carries a `FEATURE_CODE_JIRA` marker; `PENDING:{slug}` values are created in Jira automatically on the next `jira_sync`.
+
+### feature — Catalog Management
+
+<!-- FEATURE_CODE_JIRA=PENDING:catalog-management -->
+
+**Objective:** Give accounting users full lifecycle control of individual accounts (title and detail) within the GLOBAL Chart of Accounts, associated with an account plan.
+
+**Scope (MVP):** Create title/detail accounts, edit editable attributes, query a single account, soft-deactivate and reactivate, and associate each account with the single principal plan (plan identity reserved for future alternate plans).
+
+**Traceability:** FR1–FR7 · supported by NFR3 (server-side validity), NFR5 (soft-deactivation preserves history), NFR6 (structured errors).
+
+### feature — Hierarchy Management
+
+<!-- FEATURE_CODE_JIRA=PENDING:hierarchy-management -->
+
+**Objective:** Maintain a correct, navigable account tree (Class → Group → Account → Subaccount → Auxiliary) resolved via parent reference.
+
+**Scope (MVP):** Assign/change a parent, navigate and expand the tree, enforce that only title accounts are parents and detail accounts are leaves, prevent cycles, and enforce child–parent classification/nature coherence.
+
+**Traceability:** FR8–FR12 · supported by NFR4 (structural consistency under concurrency).
+
+### feature — Accounting Rule Enforcement
+
+<!-- FEATURE_CODE_JIRA=PENDING:accounting-rule-enforcement -->
+
+**Objective:** Make invalid accounting states unrepresentable — the differentiator of the product. This is the server-side invariant engine.
+
+**Scope (MVP):** Validate debit/credit nature against PUC classification, enforce code uniqueness per plan, reject making title accounts postable, lock critical fields (plan, nature) once in use, detect/expose "in use", set posting-requirement flags, and return structured actionable errors on every violation.
+
+**Traceability:** FR13–FR19 · supported by NFR3 (server-side enforcement), NFR6 & NFR11 (actionable errors), NFR16 (single source of truth).
+
+### feature — Global Catalog & Per-Company Override
+
+<!-- FEATURE_CODE_JIRA=PENDING:global-catalog-per-company-override -->
+
+**Objective:** Demonstrate the GLOBAL + per-company override pattern end-to-end — one centrally-governed catalog, locally tailored without duplication.
+
+**Scope (MVP):** Governed global create/edit (corporate administrator), per-company enable/disable (`IsActive`) without altering the shared catalog, tri-state resolution (override else inherit), company isolation, and deactivation-impact warnings.
+
+**Traceability:** FR20–FR24 · supported by NFR8 (multi-company isolation).
+
+### feature — Discovery & Navigation
+
+<!-- FEATURE_CODE_JIRA=PENDING:discovery-and-navigation -->
+
+**Objective:** Let users find and situate accounts quickly within potentially large catalogs.
+
+**Scope (MVP):** Paginated listing, filtering (code, name, nature, type/classification, status, parent), parent-account lookup during create/edit, and a company-resolved view distinguishing inherited from overridden accounts.
+
+**Traceability:** FR25–FR28 · supported by NFR1 (interactive operations within ~2s).
+
+### feature — Consumer Query Contract
+
+<!-- FEATURE_CODE_JIRA=PENDING:consumer-query-contract -->
+
+**Objective:** Be the single authoritative source consumers query for account truth, so no downstream service re-implements accounting rules.
+
+**Scope (MVP):** Answer existence, per-company active status, postability (is detail), and posting requirements (third party, cost center, budget control, exchange-difference) — individually and via a single combined resolve query.
+
+**Traceability:** FR29–FR33 · supported by NFR2 (resolve latency, aggressive target deferred), NFR13–NFR15 (stable versioned REST/JSON contract, OpenAPI, machine-readable codes).
+
+### feature — Account Lifecycle & Audit
+
+<!-- FEATURE_CODE_JIRA=PENDING:account-lifecycle-and-audit -->
+
+**Objective:** Guarantee traceability and safe lifecycle transitions, and deliver all operations through a guided administrative UI that keeps users on valid paths.
+
+**Scope (MVP):** Preserve traceable history across creation/edits/deactivation, prevent hard deletion of in-use accounts (soft-deactivate only), and expose all catalog/hierarchy/override operations through a siesa-ui-kit / MasterCrud UI that pre-constrains inputs to valid choices.
+
+**Traceability:** FR34–FR36 · supported by NFR5 (history preserved), NFR9 (audit trail), NFR10 & NFR12 (guided, consistent UI).
