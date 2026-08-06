@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Account Master — Direcciones de Diseño</title>
+<style>
+  :root{
+    --primary-50:#f7fcff;--primary-100:#dbeefe;--primary-200:#bfe2fe;--primary-600:#0e79fd;
+    --primary-700:#0f6ae3;--primary-950:#112d57;
+    --tertiary-800:#154ca9;
+    --slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-300:#cbd5e1;
+    --slate-400:#94a3b8;--slate-500:#64748b;--slate-600:#475569;--slate-700:#334155;
+    --slate-800:#1e293b;--slate-900:#0f172a;--slate-950:#020617;
+    --green-500:#22c55e;--green-50:#f0fdf4;--green-700:#15803d;
+    --amber-500:#f59e0b;--amber-50:#fffbeb;--amber-700:#b45309;
+    --red-500:#ef4444;--red-50:#fef2f2;--red-700:#b91c1c;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'SF Mono',Monaco,'Cascadia Code',Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--slate-100);color:var(--slate-800);line-height:1.5;font-size:14px}
+  header.page{background:var(--slate-900);color:#fff;padding:20px 32px}
+  header.page h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+  header.page p{color:var(--slate-400);font-size:13px;margin-top:4px}
+  .wrap{max-width:1400px;margin:0 auto;padding:24px 32px 64px}
+  .direction{background:#fff;border:1px solid var(--slate-200);border-radius:12px;overflow:hidden;margin-bottom:32px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .direction > .dhead{padding:16px 20px;border-bottom:1px solid var(--slate-200);display:flex;align-items:flex-start;gap:12px}
+  .dhead .num{background:var(--primary-600);color:#fff;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .dhead h2{font-size:16px;font-weight:700}
+  .dhead p{color:var(--slate-500);font-size:13px;margin-top:2px}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:8px}
+  .tag.rec{background:var(--green-50);color:var(--green-700);border:1px solid #bbf7d0}
+
+  /* App shell mock */
+  .app{display:flex;height:520px;font-size:13px}
+  .appbar{height:48px;background:#fff;border-bottom:1px solid var(--slate-200);display:flex;align-items:center;gap:12px;padding:0 16px;flex-shrink:0}
+  .logo{width:22px;height:22px;border-radius:6px;background:var(--primary-600);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px}
+  .appbar .title{font-weight:600}
+  .appbar .company{margin-left:auto;font-size:12px;color:var(--slate-500);background:var(--slate-100);padding:4px 10px;border-radius:6px}
+  .body{flex:1;display:flex;min-height:0}
+
+  /* Tree */
+  .tree{width:300px;border-right:1px solid var(--slate-200);background:var(--slate-50);display:flex;flex-direction:column;flex-shrink:0}
+  .tree .search{padding:10px;border-bottom:1px solid var(--slate-200)}
+  .tree .search input{width:100%;border:1px solid var(--slate-300);border-radius:6px;padding:6px 10px;font-size:12px;font-family:var(--font)}
+  .tree .nodes{overflow:auto;padding:6px 0;flex:1}
+  .node{display:flex;align-items:center;gap:6px;padding:5px 10px;cursor:pointer;white-space:nowrap;font-size:12.5px}
+  .node:hover{background:var(--slate-100)}
+  .node.sel{background:var(--primary-100);box-shadow:inset 2px 0 0 var(--primary-600)}
+  .node .code{font-family:var(--mono);color:var(--slate-500);font-size:11.5px}
+  .node .ico{width:14px;text-align:center;color:var(--slate-400)}
+  .node.title .name{font-weight:600}
+  .node.detail .ico{color:var(--primary-600)}
+  .node.muted{opacity:.5}
+  .ind1{padding-left:16px}.ind2{padding-left:30px}.ind3{padding-left:46px}.ind4{padding-left:62px}
+  .badge{font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;line-height:1.4}
+  .b-post{background:var(--primary-50);color:var(--primary-700);border:1px solid var(--primary-200)}
+  .b-global{background:var(--slate-100);color:var(--slate-600);border:1px solid var(--slate-300)}
+  .b-local{background:#eef6ff;color:var(--tertiary-800);border:1px solid var(--primary-200)}
+  .b-inact{background:var(--slate-100);color:var(--slate-500);border:1px solid var(--slate-300)}
+
+  /* Detail */
+  .detail{flex:1;padding:20px 24px;overflow:auto;min-width:0}
+  .crumbs{font-size:12px;color:var(--slate-500);margin-bottom:10px}
+  .crumbs b{color:var(--slate-700)}
+  .detail h3{font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
+  .metarow{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
+  .fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;max-width:640px}
+  .field label{display:block;font-size:11px;font-weight:600;color:var(--slate-500);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px}
+  .field .val{font-size:13px;color:var(--slate-800)}
+  .field .val.mono{font-family:var(--mono)}
+  .locked{color:var(--slate-400);display:inline-flex;align-items:center;gap:4px}
+  .btn{border:none;border-radius:6px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--font)}
+  .btn.primary{background:var(--primary-600);color:#fff}
+  .btn.ghost{background:transparent;color:var(--slate-600);border:1px solid var(--slate-300)}
+  .actions{margin-top:20px;display:flex;gap:8px}
+
+  /* tabs */
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--slate-200);margin:14px 0 18px}
+  .tabs .t{padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--slate-500);cursor:pointer;border-bottom:2px solid transparent}
+  .tabs .t.on{color:var(--primary-700);border-bottom-color:var(--primary-600)}
+
+  /* data table */
+  table.dt{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.dt th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--slate-500);padding:8px 10px;border-bottom:1px solid var(--slate-200)}
+  table.dt td{padding:8px 10px;border-bottom:1px solid var(--slate-100)}
+  table.dt td.code{font-family:var(--mono);color:var(--slate-600)}
+  table.dt tr:hover td{background:var(--slate-50)}
+
+  /* drawer */
+  .stage{position:relative}
+  .drawer{position:absolute;top:0;right:0;height:100%;width:360px;background:#fff;border-left:1px solid var(--slate-200);box-shadow:-8px 0 24px rgba(2,6,23,.12);padding:18px 20px;overflow:auto}
+  .drawer h4{font-size:15px;font-weight:700;margin-bottom:2px}
+  .drawer .sub{font-size:11.5px;color:var(--slate-500);margin-bottom:16px}
+  .drawer .fld{margin-bottom:14px}
+  .drawer label{display:block;font-size:11px;font-weight:600;color:var(--slate-600);margin-bottom:4px}
+  .drawer input,.drawer select{width:100%;border:1px solid var(--slate-300);border-radius:6px;padding:7px 9px;font-size:12.5px;font-family:var(--font)}
+  .drawer input:disabled,.drawer select:disabled{background:var(--slate-100);color:var(--slate-400);cursor:not-allowed}
+  .hint{font-size:11px;color:var(--slate-500);margin-top:4px;display:flex;align-items:center;gap:4px}
+  .hint.lock{color:var(--amber-700)}
+  .summary{background:var(--primary-50);border:1px solid var(--primary-200);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--primary-950);margin-top:6px}
+  .drawer .foot{display:flex;gap:8px;margin-top:18px}
+
+  /* rejection callout */
+  .reject{background:var(--red-50);border:1px solid #fecaca;border-radius:8px;padding:10px 12px;margin-top:14px;display:flex;gap:10px;font-size:12.5px}
+  .reject .ic{color:var(--red-500);font-weight:700}
+  .reject b{color:var(--red-700)}
+  .warn{background:var(--amber-50);border:1px solid #fde68a;border-radius:8px;padding:10px 12px;margin-top:14px;display:flex;gap:10px;font-size:12.5px}
+  .warn .ic{color:var(--amber-500);font-weight:700}
+
+  .caption{padding:12px 20px;background:var(--slate-50);border-top:1px solid var(--slate-200);font-size:12.5px;color:var(--slate-600)}
+  .caption b{color:var(--slate-800)}
+  .pros{display:flex;gap:24px;flex-wrap:wrap;margin-top:6px}
+  .pros div{font-size:12px}
+  .pros .g{color:var(--green-700)}.pros .r{color:var(--red-700)}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Account Master — Direcciones de Diseño del Workspace</h1>
+  <p>Maestro de Cuentas (PUC) · Desktop-first · siesa-ui-kit (shadcn + Radix + Tailwind) · Tokens de marca Siesa</p>
+</header>
+<div class="wrap">
+
+  <!-- DIRECTION 1 -->
+  <section class="direction">
+    <div class="dhead">
+      <div class="num">1</div>
+      <div>
+        <h2>Master-Detail clásico + Drawer de edición <span class="tag rec">Recomendada</span></h2>
+        <p>Árbol a la izquierda, panel de detalle de solo-lectura a la derecha, y crear/editar en un drawer lateral que mantiene el árbol visible.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="app" style="flex-direction:column">
+        <div class="appbar">
+          <div class="logo">S</div><span class="title">Maestro de Cuentas</span>
+          <span class="company">Compañía: Alfa S.A.S · Plan Principal</span>
+        </div>
+        <div class="body">
+          <div class="tree">
+            <div class="search"><input placeholder="Buscar por código o nombre…" value="" /></div>
+            <div class="nodes">
+              <div class="node title ind1"><span class="ico">▾</span><span class="code">1</span><span class="name">Activo</span></div>
+              <div class="node title ind2"><span class="ico">▾</span><span class="code">11</span><span class="name">Disponible</span></div>
+              <div class="node title ind3"><span class="ico">▾</span><span class="code">1105</span><span class="name">Caja</span></div>
+              <div class="node detail sel ind4"><span class="ico">●</span><span class="code">110505</span><span class="name">Caja general</span><span class="badge b-post">Postable</span></div>
+              <div class="node detail ind4 muted"><span class="ico">●</span><span class="code">110510</span><span class="name">Caja menor</span><span class="badge b-inact">Inactiva</span></div>
+              <div class="node title ind3"><span class="ico">▸</span><span class="code">1110</span><span class="name">Bancos</span></div>
+              <div class="node title ind2"><span class="ico">▸</span><span class="code">13</span><span class="name">Deudores</span></div>
+              <div class="node title ind1"><span class="ico">▸</span><span class="code">2</span><span class="name">Pasivo</span></div>
+            </div>
+          </div>
+          <div class="detail">
+            <div class="crumbs">Activo <b>›</b> Disponible <b>›</b> Caja <b>›</b> <b>Caja general</b></div>
+            <h3>110505 · Caja general <span class="badge b-post">Postable</span> <span class="badge b-global">Global</span></h3>
+            <div class="metarow">
+              <span class="badge b-global">Heredada del catálogo global</span>
+            </div>
+            <div class="fieldgrid">
+              <div class="field"><label>Código</label><div class="val mono">110505</div></div>
+              <div class="field"><label>Tipo</label><div class="val">Detalle (postable)</div></div>
+              <div class="field"><label>Naturaleza</label><div class="val locked">🔒 Débito</div></div>
+              <div class="field"><label>Clasificación PUC</label><div class="val">Activo corriente</div></div>
+              <div class="field"><label>Estado (esta compañía)</label><div class="val" style="color:var(--green-700);font-weight:600">● Activa</div></div>
+              <div class="field"><label>Requisitos de posting</label><div class="val">Tercero, Centro de costo</div></div>
+            </div>
+            <div class="actions">
+              <button class="btn primary">Editar</button>
+              <button class="btn ghost">Crear cuenta hija</button>
+              <button class="btn ghost">Desactivar para mi compañía</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- drawer overlay -->
+      <div class="drawer">
+        <h4>Crear cuenta hija</h4>
+        <div class="sub">Bajo: 1105 · Caja (cuenta título)</div>
+        <div class="fld"><label>Código</label><input value="110515" /><div class="hint">✓ Código disponible en el plan</div></div>
+        <div class="fld"><label>Nombre</label><input value="Caja proyectos" /></div>
+        <div class="fld"><label>Tipo</label><select><option>Detalle (postable)</option><option>Título</option></select></div>
+        <div class="fld"><label>Naturaleza</label><select disabled><option>Débito (heredada de Activo)</option></select><div class="hint lock">🔒 Fijada por la clasificación del padre</div></div>
+        <div class="fld"><label>Requisitos de posting</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--slate-600)">
+            <span class="badge b-global">☑ Tercero</span><span class="badge b-global">☐ Centro costo</span><span class="badge b-global">☐ Presupuesto</span>
+          </div>
+        </div>
+        <div class="summary">Se creará una cuenta <b>detalle · postable · naturaleza Débito</b> bajo <b>1105 Caja</b>.</div>
+        <div class="foot"><button class="btn primary">Guardar</button><button class="btn ghost">Cancelar</button></div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>Por qué funciona:</b> es el patrón más directo y familiar de ERP. El drawer preserva el contexto del árbol mientras se crea. Detalle de solo-lectura → editar es una acción explícita (menos errores accidentales).
+      <div class="pros"><div class="g">✔ Máxima claridad · ✔ Familiar · ✔ Drawer no oculta el árbol</div><div class="r">✘ Detalle con muchos campos puede requerir scroll</div></div>
+    </div>
+  </section>
+
+  <!-- DIRECTION 2 -->
+  <section class="direction">
+    <div class="dhead">
+      <div class="num">2</div>
+      <div>
+        <h2>Detalle con pestañas (General · Compañía · Auditoría)</h2>
+        <p>Mismo árbol, pero el panel de detalle organiza la información en tabs para separar datos globales, override de compañía e historial.</p>
+      </div>
+    </div>
+    <div class="app" style="flex-direction:column">
+      <div class="appbar"><div class="logo">S</div><span class="title">Maestro de Cuentas</span><span class="company">Compañía: Alfa S.A.S · Plan Principal</span></div>
+      <div class="body">
+        <div class="tree">
+          <div class="search"><input placeholder="Buscar…" /></div>
+          <div class="nodes">
+            <div class="node title ind1"><span class="ico">▾</span><span class="code">1</span><span class="name">Activo</span></div>
+            <div class="node title ind2"><span class="ico">▾</span><span class="code">13</span><span class="name">Deudores</span></div>
+            <div class="node title ind3"><span class="ico">▾</span><span class="code">1305</span><span class="name">Clientes</span></div>
+            <div class="node detail sel ind4"><span class="ico">●</span><span class="code">130505</span><span class="name">Clientes nacionales</span><span class="badge b-local">Local</span></div>
+            <div class="node detail ind4"><span class="ico">●</span><span class="code">130510</span><span class="name">Clientes exterior</span><span class="badge b-post">Postable</span></div>
+          </div>
+        </div>
+        <div class="detail">
+          <div class="crumbs">Activo <b>›</b> Deudores <b>›</b> Clientes <b>›</b> <b>Clientes nacionales</b></div>
+          <h3>130505 · Clientes nacionales <span class="badge b-post">Postable</span> <span class="badge b-local">Override local</span></h3>
+          <div class="tabs"><div class="t on">General (global)</div><div class="t">Mi compañía</div><div class="t">Auditoría</div></div>
+          <div class="fieldgrid">
+            <div class="field"><label>Código</label><div class="val mono">130505</div></div>
+            <div class="field"><label>Naturaleza</label><div class="val locked">🔒 Débito</div></div>
+            <div class="field"><label>Clasificación</label><div class="val">Activo corriente</div></div>
+            <div class="field"><label>Definida en</label><div class="val">Catálogo GLOBAL</div></div>
+          </div>
+          <div class="warn"><span class="ic">⚠</span><div>Estás viendo los datos <b>globales</b> (gobernados por Corporativo). Tu compañía solo puede ajustar el estado activo/inactivo en la pestaña <b>“Mi compañía”</b>.</div></div>
+          <div class="actions"><button class="btn primary">Editar en “Mi compañía”</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>Por qué funciona:</b> separa nítidamente lo <b>global</b> (gobernado) del <b>override de compañía</b>, y aísla la auditoría. Refuerza “gobernanza visible”.
+      <div class="pros"><div class="g">✔ Separación global/local explícita · ✔ Escala a más campos</div><div class="r">✘ Más clics para ver todo · ✘ Riesgo de esconder info en tabs</div></div>
+    </div>
+  </section>
+
+  <!-- DIRECTION 3 -->
+  <section class="direction">
+    <div class="dhead">
+      <div class="num">3</div>
+      <div>
+        <h2>Árbol + Tabla de hijos (híbrido navegación/edición masiva)</h2>
+        <p>Al seleccionar una cuenta título, el panel derecho muestra sus cuentas hijas como tabla densa con acciones en línea (habilitar/inhabilitar), ideal para revisar y activar muchas cuentas rápido.</p>
+      </div>
+    </div>
+    <div class="app" style="flex-direction:column">
+      <div class="appbar"><div class="logo">S</div><span class="title">Maestro de Cuentas</span><span class="company">Compañía: Alfa S.A.S · Plan Principal</span></div>
+      <div class="body">
+        <div class="tree">
+          <div class="search"><input placeholder="Buscar…" /></div>
+          <div class="nodes">
+            <div class="node title ind1"><span class="ico">▾</span><span class="code">1</span><span class="name">Activo</span></div>
+            <div class="node title sel ind2"><span class="ico">▾</span><span class="code">11</span><span class="name">Disponible</span></div>
+            <div class="node title ind3"><span class="ico">▸</span><span class="code">1105</span><span class="name">Caja</span></div>
+            <div class="node title ind3"><span class="ico">▸</span><span class="code">1110</span><span class="name">Bancos</span></div>
+          </div>
+        </div>
+        <div class="detail">
+          <div class="crumbs">Activo <b>›</b> <b>Disponible</b></div>
+          <h3 style="margin-bottom:6px">11 · Disponible <span class="badge b-global">Título</span></h3>
+          <p style="color:var(--slate-500);font-size:12.5px;margin-bottom:12px">Cuentas hijas · habilita/inhabilita para tu compañía en línea</p>
+          <table class="dt">
+            <thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Origen</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="code">1105</td><td>Caja</td><td>Título</td><td><span class="badge b-global">Global</span></td><td style="color:var(--green-700)">● Activa</td><td><button class="btn ghost">Inhabilitar</button></td></tr>
+              <tr><td class="code">110505</td><td>Caja general</td><td>Detalle · <span class="badge b-post">Post.</span></td><td><span class="badge b-global">Global</span></td><td style="color:var(--green-700)">● Activa</td><td><button class="btn ghost">Inhabilitar</button></td></tr>
+              <tr><td class="code">110510</td><td>Caja menor</td><td>Detalle · <span class="badge b-post">Post.</span></td><td><span class="badge b-global">Global</span></td><td style="color:var(--slate-500)">○ Inactiva</td><td><button class="btn primary">Habilitar</button></td></tr>
+              <tr><td class="code">1110</td><td>Bancos</td><td>Título</td><td><span class="badge b-local">Local</span></td><td style="color:var(--green-700)">● Activa</td><td><button class="btn ghost">Inhabilitar</button></td></tr>
+            </tbody>
+          </table>
+          <div class="reject"><span class="ic">✕</span><div><b>Acción bloqueada:</b> “Caja” es una cuenta <b>título</b> y no puede marcarse como postable. <br/>Para registrar movimientos, crea una <b>cuenta detalle hija</b> bajo ella.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>Por qué funciona:</b> optimiza el trabajo de Carolina onboarding una compañía: activar/desactivar muchas cuentas en lote sin abrir cada una. Muestra el patrón de <b>rechazo que enseña</b> en contexto.
+      <div class="pros"><div class="g">✔ Rapidísimo para activación masiva · ✔ Visión tabular densa</div><div class="r">✘ El detalle de una sola cuenta queda menos protagonista · ✘ Dos modelos de edición (tabla + drawer)</div></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
