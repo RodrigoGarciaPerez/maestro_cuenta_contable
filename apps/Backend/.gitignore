@@ -1,0 +1,78 @@
+# ─── Build output ────────────────────────────────────────────────────────────
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+
+# ─── .NET / MSBuild ──────────────────────────────────────────────────────────
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+project.lock.json
+project.fragment.lock.json
+artifacts/
+_ReSharper*/
+*.DotSettings.user
+
+# ─── NuGet ───────────────────────────────────────────────────────────────────
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+nuget.config.local
+
+# ─── Entity Framework ────────────────────────────────────────────────────────
+# Migrations are committed — only ignore generated migration snapshots if needed
+# migrations/
+
+# ─── Secrets & configuration sensible ───────────────────────────────────────
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+.env
+.env.*
+
+# ─── Visual Studio ───────────────────────────────────────────────────────────
+.vs/
+*.rsuser
+*.vsp
+*.vspx
+*.sap
+*.ncb
+*.opendb
+*.aps
+*.pch
+*.vspscc
+*.vssscc
+.builds
+*.pidb
+*.svclog
+*.scc
+
+# ─── VS Code ─────────────────────────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# ─── Rider ───────────────────────────────────────────────────────────────────
+.idea/
+*.sln.iml
+
+# ─── Test results ────────────────────────────────────────────────────────────
+TestResults/
+coverage/
+*.trx
+*.coveragexml
+*.coverage
+
+# ─── Docker ──────────────────────────────────────────────────────────────────
+.dockerignore.local
+
+# ─── OS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini

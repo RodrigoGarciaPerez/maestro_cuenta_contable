@@ -1,0 +1,73 @@
+services:
+
+  # ── Infrastructure ──────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: postgres1234@
+      POSTGRES_DB: basebackend_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d basebackend_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Application ─────────────────────────────────────────────────────────────
+  # The API container shares the network stack with its Dapr sidecar so that
+  # both can communicate over localhost (as Dapr expects).
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: >-
+        Host=postgres;Port=5432;Database=basebackend_dev;Username=admin;Password=postgres1234@
+    depends_on:
+      postgres:
+        condition: service_healthy
+    network_mode: "service:api-dapr"
+
+  api-dapr:
+    image: daprio/daprd:latest
+    command:
+      - ./daprd
+      - --app-id
+      - basebackend-api
+      - --app-port
+      - "8080"
+      - --dapr-http-port
+      - "3500"
+      - --dapr-grpc-port
+      - "50001"
+      - --resources-path
+      - /components
+      - --log-level
+      - info
+    volumes:
+      - ./dapr/components:/components:ro
+    ports:
+      - "5086:8080"   # API
+      - "3500:3500"   # Dapr HTTP sidecar
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

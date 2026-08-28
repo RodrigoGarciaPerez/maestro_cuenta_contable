@@ -1,0 +1,45 @@
+{
+  "name": "siesa-agents-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:standalone": "vite --config vite.config.standalone.ts",
+    "dev:mfe": "concurrently \"vite build --watch\" \"serve dist -l 4004 --cors -n\"",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@heroicons/react": "^2.2.0",
+    "@hookform/resolvers": "^4.0.0",
+    "@tanstack/react-query": "^5.90.19",
+    "@tanstack/react-router": "^1.120.5",
+    "axios": "^1.13.2",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.0.0",
+    "lucide-react": "^0.461.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.0.0",
+    "siesa-ui-kit": "^1.0.109",
+    "single-spa-react": "^6.0.2",
+    "sonner": "^2.0.0",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.0.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@tanstack/router-plugin": "^1.120.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^9.0.0",
+    "serve": "^14.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0"
+  }
+}

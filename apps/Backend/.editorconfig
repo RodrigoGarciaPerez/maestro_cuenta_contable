@@ -1,0 +1,327 @@
+# ╔══════════════════════════════════════════════════════════════════════════════╗
+# ║                            .editorconfig                                    ║
+# ║                                                                              ║
+# ║  Establece reglas de formato, estilo y nomenclatura para todos los           ║
+# ║  editores compatibles (VS Code, Visual Studio, Rider, etc.).                 ║
+# ║                                                                              ║
+# ║  Herramientas que lo leen:                                                   ║
+# ║    • Tu editor  → muestra sugerencias/warnings en tiempo real                ║
+# ║    • dotnet format → aplica o verifica las reglas automáticamente            ║
+# ║    • CI/CD      → falla el build si hay infracciones (via TreatWarningsAsErrors) ║
+# ║                                                                              ║
+# ║  Comandos útiles:                                                            ║
+# ║    dotnet format BaseBackend.sln                   (aplica correcciones)     ║
+# ║    dotnet format BaseBackend.sln --verify-no-changes (solo verifica, no edita) ║
+# ╚══════════════════════════════════════════════════════════════════════════════╝
+
+# root = true le indica a los editores que dejen de buscar
+# archivos .editorconfig en directorios padre.
+# Siempre debe estar en el archivo de la raíz del repositorio.
+root = true
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SECCIÓN GLOBAL — aplica a TODOS los archivos del repositorio
+# ══════════════════════════════════════════════════════════════════════════════
+[*]
+
+# ── Indentación ───────────────────────────────────────────────────────────────
+# indent_style: "space" o "tab"
+# Para proyectos .NET la convención oficial de Microsoft es "space".
+indent_style = space
+
+# indent_size: cantidad de espacios por nivel de indentación.
+# Valor estándar en C# es 4. Para XML/JSON/YAML se sobreescribe a 2 más abajo.
+indent_size = 4
+
+# ── Saltos de línea ───────────────────────────────────────────────────────────
+# end_of_line: "lf" (Linux/Mac) | "crlf" (Windows) | "cr" (legacy Mac)
+# Se usa "lf" para que git no genere diffs falsos entre desarrolladores
+# con distintos sistemas operativos.
+# Si tu equipo trabaja exclusivamente en Windows y prefieres CRLF, cambia a "crlf".
+end_of_line = lf
+
+# ── Encoding ──────────────────────────────────────────────────────────────────
+# charset: utf-8 es el estándar para .NET. No cambiar salvo requisito especial.
+# Usar "utf-8-bom" solo si una herramienta externa lo exige (poco común).
+charset = utf-8
+
+# ── Limpieza ──────────────────────────────────────────────────────────────────
+# trim_trailing_whitespace: elimina espacios en blanco al final de cada línea.
+# Evita ruido en diffs de git ("línea modificada" cuando solo cambió un espacio).
+trim_trailing_whitespace = true
+
+# insert_final_newline: el archivo siempre termina con un salto de línea vacío.
+# Estándar POSIX. Herramientas como git diff, cat y varios linters lo esperan.
+insert_final_newline = true
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ARCHIVOS DE PROYECTO Y CONFIGURACIÓN
+# Sobreescribe indent_size para archivos que se leen mejor con 2 espacios.
+# ══════════════════════════════════════════════════════════════════════════════
+[*.{csproj,props,targets,json,yaml,yml,xml}]
+
+# 2 espacios es la convención de la industria para XML, JSON y YAML.
+# Para agregar más extensiones: [*.{csproj,props,...,tuextension}]
+indent_size = 2
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ARCHIVOS C#
+# Todas las reglas a partir de aquí son específicas para .cs
+# ══════════════════════════════════════════════════════════════════════════════
+[*.cs]
+
+
+# ── ORDEN DE USINGS ───────────────────────────────────────────────────────────
+# dotnet_sort_system_directives_first: los "using System.*" van primero,
+# separados del resto de usings con una línea en blanco.
+#
+# Resultado:
+#   using System.Linq;
+#   using System.Text;
+#
+#   using MyApp.Domain;
+#   using MyApp.Infrastructure;
+dotnet_sort_system_directives_first = true
+
+
+# ── LLAVES Y SALTOS DE LÍNEA ─────────────────────────────────────────────────
+# csharp_new_line_before_open_brace: controla si la llave "{" va en línea nueva.
+# Valores: all | none | accessors | anonymous_methods | anonymous_types |
+#          control_blocks | events | indexers | lambdas | local_functions |
+#          methods | object_collection_array_initializers | properties | types
+#
+# "all" aplica el estilo Allman (llave en su propia línea) a todo,
+# que es el estándar oficial de C# según las guías de Microsoft.
+#
+# Para K&R style (llave al final de la misma línea como en Java/JS) usar "none".
+csharp_new_line_before_open_brace = all
+
+# Estos tres garantizan que else/catch/finally siempre comiencen en línea nueva.
+# Si alguno es "false", permite el estilo: } catch (Exception ex) {
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+
+# ── INDENTACIÓN INTERNA ───────────────────────────────────────────────────────
+# csharp_indent_case_contents: el código dentro de un "case:" tiene indentación.
+#   true:                       false:
+#   switch (x)                  switch (x)
+#   {                           {
+#       case 1:                     case 1:
+#           DoSomething();          DoSomething();  ← sin indent extra
+#   }                           }
+csharp_indent_case_contents = true
+
+# csharp_indent_switch_labels: los propios "case:" tienen indentación dentro del switch.
+#   true:                       false:
+#   switch (x)                  switch (x)
+#   {                           {
+#       case 1:                 case 1:             ← pegado al margen
+#           ...                     ...
+#   }                           }
+csharp_indent_switch_labels = true
+
+
+# ── ESPACIADO ─────────────────────────────────────────────────────────────────
+# csharp_space_after_cast: espacio entre el cast y el valor.
+#   false: (int)valor   true: (int) valor
+csharp_space_after_cast = false
+
+# csharp_space_after_keywords_in_control_flow_statements:
+# espacio entre la keyword y el paréntesis de apertura.
+#   true: if (x)   false: if(x)
+csharp_space_after_keywords_in_control_flow_statements = true
+
+# Los dos siguientes controlan espacios dentro de paréntesis de métodos.
+# false (estándar C#):   Foo(x, y)   void Bar(int x)
+# true  (poco común):    Foo( x, y ) void Bar( int x )
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+csharp_space_between_method_call_parameter_list_parentheses = false
+
+
+# ── SENTENCIAS EN UNA LÍNEA ───────────────────────────────────────────────────
+# csharp_preserve_single_line_statements: permite múltiples sentencias en una línea.
+# "false" obliga a que cada sentencia esté en su propia línea.
+#   false (forzado):    true (permitido):
+#   if (x)              if (x) return;
+#       return;
+csharp_preserve_single_line_statements = false
+
+# csharp_preserve_single_line_blocks: permite bloques cortos en una sola línea.
+# "true" deja escribir propiedades automáticas en una línea: { get; set; }
+# Si se pone "false", el formatter las expande a múltiples líneas.
+csharp_preserve_single_line_blocks = true
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ESTILO DE LENGUAJE C#
+#
+# Formato: regla = valor:severidad
+# Severidades disponibles:
+#   none       → ignorar, sin reporte
+#   suggestion → bombilla en el IDE, no bloquea build
+#   warning    → amarillo en el IDE, bloquea build (por TreatWarningsAsErrors)
+#   error      → rojo, bloquea build siempre
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── NAMESPACES ────────────────────────────────────────────────────────────────
+# file_scoped (recomendado .NET 6+): namespace MyApp.Domain;
+# block_scoped (clásico):           namespace MyApp.Domain { ... }
+#
+# file_scoped elimina un nivel de indentación en todo el archivo.
+# Usar "warning" para que dotnet format lo detecte y corrija.
+# Cambiar a "suggestion" si el equipo prefiere adoptarlo gradualmente.
+csharp_style_namespace_declarations = file_scoped:warning
+
+
+# ── USO DE VAR ────────────────────────────────────────────────────────────────
+# Las tres reglas siguientes cubren todos los contextos donde puede aparecer "var".
+# La combinación configurada aquí sigue las guías oficiales de Microsoft:
+#   - Tipos primitivos explícitos (int, string, bool): NUNCA var
+#   - Tipo obvio en el lado derecho:                   SÍ var
+#   - Cualquier otro caso:                             NO var
+
+# false: para int, string, bool, etc. siempre tipo explícito
+#   int count = 5;     no:   var count = 5;
+csharp_style_var_for_built_in_types = false:suggestion
+
+# true: cuando el tipo se ve claramente en la misma línea
+#   var client = new DaprClient();    ← el tipo es obvio
+#   var orders = new List<Order>();   ← el tipo es obvio
+csharp_style_var_when_type_is_apparent = true:suggestion
+
+# false: en cualquier otro caso, tipo explícito para claridad
+#   OrderEvent order = GetOrder();    no:   var order = GetOrder();
+csharp_style_var_elsewhere = false:suggestion
+
+
+# ── EXPRESSION-BODIED MEMBERS (=>)  ──────────────────────────────────────────
+# Controla cuándo preferir "=>" en vez de un cuerpo completo con "{ return ... }".
+
+# Métodos: solo cuando caben en una sola línea
+#   when_on_single_line:  public string GetName() => _name;
+#   never:                siempre usar { return _name; }
+#   always:               siempre usar => aunque sea largo (no recomendado)
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+
+# Constructores: siempre cuerpo completo. Los constructores suelen
+# tener lógica de inicialización que se lee mejor con llaves.
+csharp_style_expression_bodied_constructors = false:suggestion
+
+# Propiedades de solo lectura: preferir =>
+#   public string Name => _name;
+#   en vez de: public string Name { get { return _name; } }
+csharp_style_expression_bodied_properties = true:suggestion
+
+
+# ── EXPRESIONES MODERNAS DE C# ────────────────────────────────────────────────
+# Estas reglas promueven el uso de características modernas del lenguaje.
+# Cambiar a "none" si el equipo no está familiarizado con ellas.
+
+# switch expression (C# 8+)
+#   Preferir:  return x switch { 1 => "uno", _ => "otro" };
+#   Sobre:     switch (x) { case 1: return "uno"; ... }
+csharp_style_prefer_switch_expression = true:suggestion
+
+# Pattern matching (C# 7+)
+#   Preferir:  if (obj is Order order) { ... }
+#   Sobre:     if (obj is Order) { var order = (Order)obj; ... }
+csharp_style_prefer_pattern_matching = true:suggestion
+
+# Negated pattern (C# 9+)
+#   Preferir:  if (obj is not null)
+#   Sobre:     if (!(obj is null))   o   if (obj != null)
+csharp_style_prefer_not_pattern = true:suggestion
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CONVENCIONES DE NOMENCLATURA
+#
+# Cada convención se define en 3 partes que se vinculan por nombre:
+#
+#   naming_rule   → orquesta: apunta a un "symbols" y a un "style"
+#   naming_symbols → define A QUÉ elementos aplica (tipo, accesibilidad, modificador)
+#   naming_style   → define CÓMO deben llamarse (prefijo, capitalización)
+#
+# El nombre después del punto (ej. "private_const_pascal") es libre,
+# pero debe ser consistente dentro del grupo de las tres líneas.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── REGLA 1: private const → PascalCase ──────────────────────────────────────
+# Ejemplo: private const string StateStoreName = "statestore";
+#
+# Esta es la convención de Microsoft para constantes en C#.
+# A diferencia de otros lenguajes (Java, C++) que usan UPPER_SNAKE_CASE,
+# en C# las constantes privadas siguen PascalCase.
+#
+# Para agregar una nueva regla sigue este mismo patrón de 3 secciones
+# con un nombre único (reemplaza "private_const_pascal" por el tuyo).
+
+dotnet_naming_rule.private_const_pascal.severity = warning
+dotnet_naming_rule.private_const_pascal.symbols  = private_const_fields
+dotnet_naming_rule.private_const_pascal.style    = pascal_case
+
+# "symbols" — qué elementos cubre esta regla:
+#   applicable_kinds: field | property | method | class | interface | etc.
+#   applicable_accessibilities: public | private | protected | internal | etc.
+#   required_modifiers: const | static | readonly | abstract | async | etc.
+dotnet_naming_symbols.private_const_fields.applicable_kinds           = field
+dotnet_naming_symbols.private_const_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_const_fields.required_modifiers         = const
+
+# "style" — cómo deben llamarse:
+#   capitalization: pascal_case | camel_case | all_upper | all_lower | first_word_upper
+#   required_prefix / required_suffix: texto fijo al inicio o final del nombre
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+
+# ── REGLA 2: private campos de instancia → _camelCase ────────────────────────
+# Ejemplo: private readonly DaprClient _daprClient;
+#
+# El prefijo "_" es la convención más común en proyectos .NET modernos.
+# Facilita distinguir campos del objeto de parámetros locales sin usar "this.".
+#
+# Nota: esta regla NO tiene "required_modifiers", por lo tanto aplica a
+# todos los campos privados que no sean const (ya cubiertos por la regla 1).
+# Si agregas "required_modifiers = readonly", solo aplicaría a readonly fields.
+
+dotnet_naming_rule.private_fields_camel_underscore.severity = warning
+dotnet_naming_rule.private_fields_camel_underscore.symbols  = private_instance_fields
+dotnet_naming_rule.private_fields_camel_underscore.style    = camel_underscore
+
+dotnet_naming_symbols.private_instance_fields.applicable_kinds           = field
+dotnet_naming_symbols.private_instance_fields.applicable_accessibilities = private
+
+dotnet_naming_style.camel_underscore.required_prefix = _
+dotnet_naming_style.camel_underscore.capitalization  = camel_case
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SUPRESIÓN DE DIAGNÓSTICOS
+#
+# Formato: dotnet_diagnostic.CSXXXX.severity = none | suggestion | warning | error
+#
+# Usar para silenciar reglas que no aplican al contexto del proyecto.
+# Documentar siempre el motivo para que el equipo entienda por qué se suprime.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# CS1591: "Falta el comentario de documentación XML para el tipo o miembro públicos."
+# Se suprime porque este es un servicio backend, no una librería NuGet pública.
+# Los comentarios XML están pensados para generar documentación de APIs públicas (ej. nuget.org).
+# Si en el futuro se extrae algún proyecto como librería compartida,
+# remover esta línea para ese proyecto específico.
+dotnet_diagnostic.CS1591.severity = none
+
+# ── Ejemplos de otras supresiones comunes (descomenta si las necesitas) ───────
+
+# CS8618: "El campo no nullable debe contener un valor distinto de null al salir del constructor."
+# Útil si usas frameworks de inicialización diferida (ej. Entity Framework con DbSet<>).
+# dotnet_diagnostic.CS8618.severity = none
+
+# IDE0058: "El valor de expresión nunca se usa."
+# Algunos frameworks como xUnit retornan valores que no siempre se asignan.
+# dotnet_diagnostic.IDE0058.severity = none
