@@ -1,0 +1,126 @@
+# generated: 2026-08-28
+# last_updated: 2026-08-28
+# project: Siesa-Agents — Accounting Account Master (PUC)
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: {project-root}/_bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+#
+# SIESA TRACEABILITY (workflow_ext):
+# ==================================
+# - epic-{n}-source: relative path (from project-root) of the sharded epic file this epic was extracted from
+# - epic-{n}-last-update: initialized once with the creation date; NEVER modified by sprint-planning re-runs
+
+generated: 2026-08-28
+last_updated: 2026-08-28
+project: Siesa-Agents — Accounting Account Master (PUC)
+project_key: NOKEY
+tracking_system: file-system
+story_location: "{project-root}/_bmad-output/implementation-artifacts"
+
+development_status:
+  # ---- Epic 1: Account Catalog Management (feat-1) ----
+  epic-1: backlog
+  epic-1-source: _bmad-output/planning-artifacts/epics/epic-feat-1-catalog-management.md
+  epic-1-last-update: 2026-08-28
+  1-1-01-account-master-domain-persistence-foundation: backlog
+  1-1-02-create-a-detail-postable-account: backlog
+  1-1-03-create-a-title-summary-account: backlog
+  1-1-04-view-a-single-account-with-all-attributes: backlog
+  1-1-05-edit-an-accounts-editable-attributes: backlog
+  1-1-06-soft-deactivate-and-reactivate-an-account: backlog
+  1-1-07-associate-an-account-with-the-principal-account-plan: backlog
+  epic-1-retrospective: optional
+
+  # ---- Epic 2: Account Hierarchy Management (feat-2) ----
+  epic-2: backlog
+  epic-2-source: _bmad-output/planning-artifacts/epics/epic-feat-2-hierarchy-management.md
+  epic-2-last-update: 2026-08-28
+  2-1-01-assign-or-change-an-accounts-parent: backlog
+  2-1-02-enforce-title-parent-detail-leaf-rules: backlog
+  2-1-03-prevent-hierarchy-cycles: backlog
+  2-1-04-enforce-child-parent-classification-nature-coherence: backlog
+  2-1-05-navigate-the-account-tree: backlog
+  epic-2-retrospective: optional
+
+  # ---- Epic 3: Accounting Invariant Engine (feat-3) ----
+  epic-3: backlog
+  epic-3-source: _bmad-output/planning-artifacts/epics/epic-feat-3-accounting-rule-enforcement.md
+  epic-3-last-update: 2026-08-28
+  3-1-01-structured-invariant-error-contract: backlog
+  3-1-02-validate-nature-against-puc-classification: backlog
+  3-1-03-enforce-account-code-uniqueness-per-plan: backlog
+  3-1-04-reject-making-a-title-account-postable: backlog
+  3-1-05-detect-and-expose-in-use-status: backlog
+  3-1-06-lock-critical-fields-once-an-account-is-in-use: backlog
+  3-1-07-set-posting-requirement-flags: backlog
+  epic-3-retrospective: optional
+
+  # ---- Epic 4: Global Catalog & Per-Company Override (feat-4) ----
+  epic-4: backlog
+  epic-4-source: _bmad-output/planning-artifacts/epics/epic-feat-4-global-catalog-per-company-override.md
+  epic-4-last-update: 2026-08-28
+  4-1-01-govern-the-global-catalog-corporate-administrator: backlog
+  4-1-02-enable-disable-a-global-account-per-company: backlog
+  4-1-03-resolve-effective-active-status-per-company-tri-state: backlog
+  4-1-04-guarantee-multi-company-isolation: backlog
+  4-1-05-warn-of-deactivation-impact: backlog
+  epic-4-retrospective: optional
+
+  # ---- Epic 5: Account Discovery & Navigation (feat-5) ----
+  epic-5: backlog
+  epic-5-source: _bmad-output/planning-artifacts/epics/epic-feat-5-discovery-navigation.md
+  epic-5-last-update: 2026-08-28
+  5-1-01-paginated-account-list: backlog
+  5-1-02-filter-the-account-list: backlog
+  5-1-03-parent-account-lookup-during-create-edit: backlog
+  5-1-04-company-resolved-view-inherited-vs-overridden: backlog
+  epic-5-retrospective: optional
+
+  # ---- Epic 6: Consumer Query Contract (feat-6) ----
+  epic-6: backlog
+  epic-6-source: _bmad-output/planning-artifacts/epics/epic-feat-6-consumer-query-contract.md
+  epic-6-last-update: 2026-08-28
+  6-1-01-query-whether-an-account-exists: backlog
+  6-1-02-query-whether-an-account-is-active-for-a-company: backlog
+  6-1-03-query-postability-and-posting-requirements: backlog
+  6-1-04-single-authoritative-resolve-query: backlog
+  epic-6-retrospective: optional
+
+  # ---- Epic 7: Account Lifecycle & Audit (feat-7) ----
+  epic-7: backlog
+  epic-7-source: _bmad-output/planning-artifacts/epics/epic-feat-7-account-lifecycle-audit.md
+  epic-7-last-update: 2026-08-28
+  7-1-01-preserve-a-traceable-account-history: backlog
+  7-1-02-prevent-hard-deletion-of-in-use-accounts: backlog
+  7-1-03-guided-administrative-ui-for-all-operations: backlog
+  7-1-04-view-an-accounts-audit-timeline: backlog
+  epic-7-retrospective: optional
