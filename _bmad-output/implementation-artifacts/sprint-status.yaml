@@ -48,10 +48,10 @@ story_location: "{project-root}/_bmad-output/implementation-artifacts"
 
 development_status:
   # ---- Epic 1: Account Catalog Management (feat-1) ----
-  epic-1: backlog
+  epic-1: in-progress
   epic-1-source: _bmad-output/planning-artifacts/epics/epic-feat-1-catalog-management.md
-  epic-1-last-update: 2026-08-28
-  1-1-01-account-master-domain-persistence-foundation: backlog
+  epic-1-last-update: 28-08-2026
+  1-1-01-account-master-domain-persistence-foundation: ready-for-dev
   1-1-02-create-a-detail-postable-account: backlog
   1-1-03-create-a-title-summary-account: backlog
   1-1-04-view-a-single-account-with-all-attributes: backlog

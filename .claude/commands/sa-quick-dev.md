@@ -1,5 +1,5 @@
 ---
-description: 'Pipeline secuencial de sub-agentes por épica: crea, desarrolla y revisa TODAS las historias de una o varias épicas usando sub-agentes aislados con integración TEA completa (ATDD + Automate + Review + Test Design + Trace). Acepta una épica individual (ej: 3) o un rango (ej: 1-4).'
+description: 'Pipeline secuencial de sub-agentes por épica: crea, desarrolla y revisa TODAS las historias de una o varias épicas usando sub-agentes aislados. Acepta una épica individual (ej: 3) o un rango (ej: 1-4).'
 ---
 
 ## PASO 0 — Identificar las épicas a procesar
@@ -63,69 +63,6 @@ Con la fuente de la épica resuelta y el `sprint-status.yaml`:
 
 Informa al usuario cuántas historias se van a procesar y cuáles son, con su status actual.
 
-### 0.5 — Integración TEA
-
-El pipeline siempre ejecuta el módulo TEA completo (ATDD + Automate + Review + Test Design + Trace). No hay modos opcionales.
-
----
-
-> Los pasos 0.6 y 0.7 siempre se ejecutan.
-
-### 0.6 — Verificar Test Framework
-
-Verifica si existe `playwright.config.ts`, `playwright.config.js`, `cypress.config.ts` o `cypress.config.js` en el proyecto.
-
-- **Si existe**: el framework ya está configurado. Continúa al paso 0.7.
-- **Si NO existe**: usa el sub-agente `sa-tea-framework` para inicializarlo.
-
-```
-Proyecto: {PROJECT_NAME}
-Directorio raíz: {PROJECT_ROOT}
-```
-
-**ESPERA** a que complete antes de continuar.
-
-### 0.7 — Test Design de la épica
-
-Ejecuta el sub-agente `sa-tea-test-design` pasando:
-
-```
-Épica: {EPIC_NUMBER} - {EPIC_TITLE}
-Fuente de la épica: {EPIC_SOURCE_FILE_PATH}
-Modo: epic-level
-```
-
-**ESPERA** a que complete antes de iniciar el loop de historias.
-
----
-
-## Reglas generales del pipeline
-
-### Regla 1 — Observabilidad obligatoria en cada sub-agente
-
-Cada sub-agente que ejecuta un workflow BMAD (`sa-create-story`, `sa-dev-story`, `sa-code-review`) **DEBE honrar las instrucciones de observabilidad** definidas en su respectivo `workflow_ext.md`. Estas instrucciones emiten eventos de telemetría (`sa-emit.js`) a GCP en momentos específicos del flujo y son la fuente de todos los reportes de métricas del equipo.
-
-**Workflows instrumentados y eventos que se deben emitir:**
-
-| Sub-agente | `workflow_ext.md` | Eventos emitidos |
-|---|---|---|
-| `sa-create-story` | `_siesa-agents/bmm/workflows/4-implementation/create-story/workflow_ext.md` | `workflow.started`, `status.changed` (backlog → ready-for-dev), `workflow.finished` |
-| `sa-dev-story` | `_siesa-agents/bmm/workflows/4-implementation/dev-story/workflow_ext.md` | `workflow.started`, `status.changed` (in-progress → review), `workflow.finished` |
-| `sa-code-review` | `_siesa-agents/bmm/workflows/4-implementation/code-review/workflow_ext.md` | `workflow.started`, `fix.started`/`fix.finished` (cuando el usuario acepta auto_fix / action_items / show_details), `status.changed` (review → done o → in-progress), `workflow.finished` |
-
-**Prohibido a cualquier sub-agente bajo este orquestador:**
-
-- ❌ Saltarse, comentar, condicionar u omitir cualquier comando `node ... sa-emit.js ...` del `workflow_ext.md` correspondiente.
-- ❌ Diferir la emisión al "final del pipeline" o agruparla en batch. Los eventos son **lifecycle markers** y solo tienen sentido en el instante exacto que el `workflow_ext.md` indica (`workflow.finished` mide `duration_ms` desde el `workflow.started` correspondiente; si lo retrasas, la métrica queda corrompida).
-
-**Manejo de errores de `sa-emit.js`:**
-
-Si la llamada a `sa-emit.js` falla (gateway caído, credenciales mal configuradas, etc.), el sub-agente debe:
-
-1. Registrar el fallo como advertencia **no-bloqueante**.
-2. **Continuar el workflow normalmente** (regla universal documentada en cada `workflow_ext.md`: *"observability must never block the workflow"*).
-3. NUNCA reemplazar la llamada por su omisión deliberada — el evento queda buffereado localmente en `~/.claude/observability/buffer/events.jsonl` y se reenvía automáticamente cuando el transporte se recupera.
-
 ---
 
 ## Reglas generales del pipeline
@@ -159,7 +96,7 @@ Si la llamada a `sa-emit.js` falla (gateway caído, credenciales mal configurada
 
 ## PASO 1 — Loop de procesamiento por historia
 
-Para CADA historia pendiente de la épica seleccionada, ejecuta secuencialmente los sub-agentes dedicados. Cada historia completa su ciclo completo antes de pasar a la siguiente.
+Para CADA historia pendiente de la épica seleccionada, ejecuta secuencialmente los 3 sub-agentes dedicados. Cada historia completa su ciclo completo (create → dev → code-review) antes de pasar a la siguiente.
 
 Los sub-agentes están definidos en `.claude/agents/` y DEBES invocarlos por nombre usando la herramienta Agent con `subagent_type`.
 
@@ -180,22 +117,6 @@ Descripción: {STORY_DESCRIPTION_FROM_EPICS_FILE}
 
 ---
 
-### SUB-AGENTE A.5 — ATDD
-
-Solo si el SUB-AGENTE A fue exitoso, usa la herramienta Agent con `subagent_type: "sa-tea-atdd"` y pasa como prompt:
-
-```
-Historia a procesar: {STORY_FILE_PATH}
-Épica: {EPIC_NUMBER} - {EPIC_TITLE}
-Fuente de la épica: {EPIC_SOURCE_FILE_PATH}
-```
-
-**ESPERA** a que complete.
-
-> Si falla, registra el fallo como no-bloqueante y **CONTINÚA** con el SUB-AGENTE B. Los tests ATDD no son prerequisito para la implementación.
-
----
-
 ### SUB-AGENTE B — Dev Story
 
 Solo si el SUB-AGENTE A fue exitoso, usa la herramienta Agent con `subagent_type: "sa-dev-story"` y pasa como prompt:
@@ -207,71 +128,6 @@ Fuente de la épica: {EPIC_SOURCE_FILE_PATH}
 ```
 
 **ESPERA** a que complete. Si falla, registra el fallo y pasa a la siguiente historia.
-
----
-
-### SUB-AGENTE B.1 — ATDD Verify (loop de corrección)
-
-Solo si el SUB-AGENTE B fue exitoso Y el SUB-AGENTE A.5 generó tests, ejecuta este loop.
-Si A.5 falló o no generó tests, omite este paso y continúa con B.5.
-
-Ejecuta hasta **3 intentos en total** (1 inicial + 2 reintentos):
-
-#### Intento N:
-
-Usa la herramienta Agent con `subagent_type: "sa-tea-atdd-run"` y pasa como prompt:
-
-```
-Historia: {STORY_FILE_PATH}
-Archivos de test ATDD: {ATDD_TEST_FILES_PATH}
-Épica: {EPIC_NUMBER} - {EPIC_TITLE}
-```
-
-**ESPERA** a que complete y evalúa el resultado:
-
-- **PASS** → todos los tests en GREEN. Continúa con el SUB-AGENTE B.5.
-- **SKIP** → no se encontraron los archivos. Registra como advertencia y continúa con B.5.
-- **FAIL** (y quedan reintentos) → re-invoca el SUB-AGENTE B con contexto adicional:
-
-```
-Historia a implementar: {STORY_FILE_PATH}
-Épica: {EPIC_NUMBER} - {EPIC_TITLE}
-Fuente de la épica: {EPIC_SOURCE_FILE_PATH}
-CORRECCIÓN REQUERIDA — Tests ATDD fallidos (intento {N}/3):
-{OUTPUT_COMPLETO_DE_ATDD_RUN con nombres de tests fallidos y mensajes de error}
-Corrige la implementación para que estos tests pasen a GREEN.
-```
-
-- **FAIL** (sin reintentos restantes, tras 3 intentos) → registra la historia como FAIL con motivo "ATDD no pasaron a GREEN tras 3 intentos" y pasa a la siguiente historia. No ejecuta B.5, B.6 ni C.
-
----
-
-### SUB-AGENTE B.5 — Test Automate
-
-Solo si el SUB-AGENTE B fue exitoso, usa la herramienta Agent con `subagent_type: "sa-tea-automate"` y pasa como prompt:
-
-```
-Historia a procesar: {STORY_FILE_PATH}
-Épica: {EPIC_NUMBER} - {EPIC_TITLE}
-Fuente de la épica: {EPIC_SOURCE_FILE_PATH}
-Tests ATDD generados: {ATDD_TEST_FILES_PATH_OR_"ninguno si A.5 falló"}
-```
-
-**ESPERA** a que complete. Si falla, registra el fallo y continúa con el SUB-AGENTE B.6 / C.
-
----
-
-### SUB-AGENTE B.6 — Test Review
-
-Solo si el SUB-AGENTE B.5 fue exitoso, usa la herramienta Agent con `subagent_type: "sa-tea-review"` y pasa como prompt:
-
-```
-Historia revisada: {STORY_FILE_PATH}
-Épica: {EPIC_NUMBER} - {EPIC_TITLE}
-Directorio de tests de la historia: {STORY_TEST_DIR}
-```
-
-**ESPERA** a que complete. Si falla, registra el fallo y continúa con el SUB-AGENTE C.
 
 ---
 
@@ -291,49 +147,24 @@ Fuente de la épica: {EPIC_SOURCE_FILE_PATH}
 
 ### Feedback intermedio por historia
 
-Después de completar todos los sub-agentes para una historia, muestra al usuario un resumen breve de UNA línea.
+Después de completar los 3 sub-agentes para una historia, muestra al usuario un resumen breve de UNA línea.
 
 ```
-✅ Story {N}.{M} [{título}]: create ✅ → atdd ✅ → dev ✅ → atdd-run ✅ → automate ✅ → test-review ✅ → review ✅ (PASS)
-```
-
-Si hubo reintentos en atdd-run, indica cuántos:
-```
-✅ Story {N}.{M} [{título}]: create ✅ → atdd ✅ → dev ✅ → atdd-run ⚠️(2 intentos) → automate ✅ → test-review ✅ → review ✅ (PASS)
+✅ Story {N}.{M} [{título}]: create ✅ → dev ✅ → review ✅ (PASS)
 ```
 
 En caso de fallo:
 ```
-❌ Story {N}.{M} [{título}]: create ✅ → atdd ✅ → dev ✅ → atdd-run ❌(3/3) → (FAIL: ATDD no pasaron a GREEN)
+❌ Story {N}.{M} [{título}]: create ✅ → dev ✅ → review ❌ (FAIL: motivo breve)
 ```
 
 Luego continúa con la siguiente historia.
 
 ---
 
-## PASO 2 — Quality Gate TEA y Reporte Final
+## PASO 2 — Reporte Final
 
-### Quality Gate TEA
-
-Al completar el loop de todas las historias, ejecuta el gate de la épica.
-
-#### Gate — Traceability + Quality Gate
-
-Usa la herramienta Agent con `subagent_type: "sa-tea-trace"` y pasa como prompt:
-
-```
-Épica: {EPIC_NUMBER} - {EPIC_TITLE}
-Fuente de la épica: {EPIC_SOURCE_FILE_PATH}
-Historias procesadas: {LISTA_DE_STORY_FILE_PATHS}
-```
-
-**ESPERA** a que complete.
-
----
-
-### Reporte Final
-
-Al completar TODAS las historias y el gate TEA, genera el archivo de reporte en:
+Al completar TODAS las historias de la épica, genera el archivo de reporte en:
 
 ```
 _bmad-output/implementation-artifacts/epic-{N}-report.md
@@ -350,22 +181,14 @@ El contenido del archivo debe seguir esta estructura:
 - Historias procesadas: X/Y
 - Exitosas (full pipeline): X
 - Con fallos: X
-- Quality Gate (Cobertura): PASS / CONCERNS / FAIL
 
 ## Detalle por Historia
 
-| Historia | Create | ATDD | Dev | ATDD-Run | Automate | Test Review | Code Review | Estado |
-|----------|--------|------|-----|----------|----------|-------------|-------------|--------|
-| {N}.1    | ✅     | ✅   | ✅  | ✅ (1)   | ✅       | ✅          | ✅ PASS      | Completada |
-| {N}.2    | ✅     | ✅   | ✅  | ⚠️ (2)  | ✅       | ⏭️         | ✅ PASS      | Completada |
-| {N}.3    | ✅     | ❌   | ✅  | ⏭️      | ✅       | ✅          | ✅ PASS      | Completada |
-
-## Quality Gate
-
-| Gate | Status | Detalle |
-|------|--------|---------|
-| Coverage P0 | ✅ PASS | 100% cubierto |
-| Coverage Overall | ⚠️ CONCERNS | 78% (mínimo 80%) |
+| Historia | Create | Dev | Code Review | Estado |
+|----------|--------|-----|-------------|--------|
+| {N}.1    | ✅     | ✅  | ✅ PASS      | Completada |
+| {N}.2    | ✅     | ✅  | ⚠️ PASS c/obs | Completada |
+| {N}.3    | ✅     | ❌  | ⏭️          | Fallo en dev |
 
 ## Historias que requieren atención manual
 - [lista de historias con fallos y razón, o "Ninguna" si todas pasaron]
@@ -377,8 +200,8 @@ Una vez escrito el archivo, informa al usuario:
 Reporte guardado en: _bmad-output/implementation-artifacts/epic-{N}-report.md
 ```
 
-Si TODAS las historias pasaron y el gate TEA es PASS, confirma al usuario que la épica está completa.
-Si alguna falló o el gate está en CONCERNS/FAIL, indica cuáles requieren intervención manual y por qué.
+Si TODAS las historias pasaron, confirma al usuario que la épica está completa.
+Si alguna falló, indica cuáles requieren intervención manual y por qué.
 
 Luego **continúa con la siguiente épica de EPIC_LIST** repitiendo desde el PASO 0.2.
 
@@ -391,12 +214,12 @@ Al completar el procesamiento de TODAS las épicas de EPIC_LIST, muestra un resu
 ```
 ## Resumen del pipeline — Épicas {EPIC_LIST_START}-{EPIC_LIST_END}
 
-| Épica | Historias | Exitosas | Con fallos | Gate TEA | Reporte |
-|-------|-----------|----------|------------|----------|---------|
-| N     | X/Y       | X        | X          | PASS/CONCERNS/FAIL | epic-N-report.md |
-| ...   | ...       | ...      | ...        | ...      | ...     |
+| Épica | Historias | Exitosas | Con fallos | Reporte |
+|-------|-----------|----------|------------|---------|
+| N     | X/Y       | X        | X          | epic-N-report.md |
+| ...   | ...       | ...      | ...        | ...     |
 
 Total: X épicas procesadas. X completadas, X con atención manual requerida.
 ```
 
-Si hay épicas con fallos o gates en CONCERNS/FAIL, lista los archivos de reporte para revisión manual.
+Si hay épicas con fallos, lista los archivos de reporte para revisión manual.
